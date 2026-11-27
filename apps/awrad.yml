@@ -189,7 +189,7 @@ android:
     keystore: APP_KEYSTORE
     password: APP_KEYSTORE_PASSWORD
     alias: APP_KEY_ALIAS
-  metadata: apps/mobile/store/metadata/android   # TODO(المهمة 5.2): تخطيط fastlane supply: ar/title.txt وshort_description.txt وfull_description.txt وchangelogs/default.txt وimages/ — غير موجود بعد
+  metadata: apps/mobile/store/play               # تخطيط fastlane supply: ar/title.txt وshort_description.txt وfull_description.txt وchangelogs/default.txt وimages/ (المهمة 5.2، القرار DEP-10a)
   contact:                              # عامة في صفحة المتجر — يملؤها المالك (play-details)؛ Google لا تقبل الموقع قبل البريد
     website: ""
     email: ""
