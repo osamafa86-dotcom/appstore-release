@@ -1,0 +1,196 @@
+# أوراد — تطبيق Expo (React Native) في مونوريبو pnpm: المستودع osamafa86-dotcom/awrad، التطبيق في apps/mobile
+#
+# ⚠️ مسودة محلية غير مفعّلة: لم تُدفع ولم يُشغَّل بها سير. لا تُدفع فروع testflight/ أو submit/ أو play-*
+# قبل إغلاق البنود المفتوحة (تقرير المهمة 5.4: task-5.4-prep-report.md في مستودع awrad) —
+# وأوّلها قرارا D8/D19 (حساب المطوّر باسم المؤسسة أم فرد)، فـteam_id أدناه هو فريق المالك الحالي وقد يتغيّر.
+# الآمن دائماً: status/awrad (قراءة فقط).
+name: "أوراد — مفاتيح العلوم"           # اسم السجلّ إن أُنشئ أوّل مرة (D18: الاسم النهائي مؤكَّد؛ ٢١ حرفاً ≤ حدّ آبل ٣٠)
+bundle_id: org.mafatih.awrad            # من app.json ← expo.ios.bundleIdentifier (ويطابق android.package)
+bundle_name: Awrad                      # اسم المعرّف في بوابة المطوّرين (آبل تشترط لاتينياً هنا)
+sku: awrad-ios
+team_id: Y4R9ZHWK9Y                     # فريق المالك الحالي (كبقية التطبيقات) — يُراجَع مع D8/D19
+version: "1.0.0"                        # يطابق expo.version في app.json؛ آبل تأخذه من هنا (MARKETING_VERSION) وGoogle من هنا أيضاً
+
+source:
+  repo: osamafa86-dotcom/awrad          # عام: لا يلزم SOURCE_REPO_TOKEN (private: false)
+  ref: build/mvp                        # TODO(المالك): يصير main بعد الدمج — غيّره هنا في اليوم نفسه
+  private: false
+  workdir: apps/mobile                  # جذر تطبيق Expo؛ المونوريبو (pnpm-workspace.yaml وpnpm-lock.yaml) في ../..
+
+# ── iOS (فروع testflight/upload/submit) ─────────────────────────────────────
+# لا ios/ ولا android/ في المستودع (Expo managed، وهما في .gitignore): prepare يولّدهما بـ expo prebuild.
+# السير يشغّل prepare من src/apps/mobile بـ bash -eo pipefail، ويصدّر APP_VERSION وRUNNER_TEMP وTEAM_ID وPROFILE_NAME
+# وAPP_API_BASE_URL (من STORE_URLS إن وُجد مفتاح api لـ awrad). ما يُصدَّر داخل prepare لا يبلغ خطوة xcodebuild
+# (غلاف جديد) — لذلك ما يلزم Xcode من بعد يُكتب في ملفات (.env.production و‎.xcode.env.local‎).
+#
+# التوقيع يدوي لا آلي: الآلي يشترط دور Admin لمفتاح ASC (ملاحظة feedsnews) وبلغ حدّ الشهادات عند posthistory
+# (2026-10-27). اليدوي يعمل بشهادة التوزيع في الأسرار (APPLE_CERT_P12_B64) وملف provisioning باسمه أدناه؛ يُنشئه
+# السير بـ fastlane sigh. Expo لا يكتب CODE_SIGN_STYLE في المشروع المولَّد، فيُحقن في هدف التطبيق وحده (لا مشاريع Pods).
+#
+# اسم مشروع Xcode: يشتقّه Expo من expo.name عبر IOSConfig.XcodeUtils.sanitizedName — وللاسم «أوراد» يخرج «awrad»
+# (حُسب بالمكتبة نفسها في config-plugins 58.0.14 وجُرّب expo prebuild: ios/awrad.xcodeproj ثم ios/awrad.xcworkspace بعد pod install).
+# TODO(منفّذ التطبيق): اسم المشروع مشتقّ من اسمٍ عربي عبر جدول تحويل حروف؛ لو تغيّر الاسم في app.json تغيّر معه المشروع
+# والمخطّط وتنكسر project/scheme أدناه. إن أردت ثباتاً فاكتب في app.json اسماً لاتينياً لـ expo.name
+# (واترك الاسم العربي في locales.ar.CFBundleDisplayName كما هو) — لم أعدّل مستودع Awrad. prepare يفشل بوضوح إن لم يجد awrad.xcodeproj.
+#
+# Info.plist المولَّد يكتب الإصدار حرفياً (1.0.0 ورقم البناء 1) لا متغيّراً، فعلَما xcodebuild اللذان يمرّرهما السير
+# (MARKETING_VERSION وCURRENT_PROJECT_VERSION = آخر رقم عند آبل + 1) لا يصلان إليه؛ يُحوَّل هنا إلى المتغيّرين كما في feedsnews.
+# التذكيرات: expo-notifications يكتب aps-environment=development؛ يُقلب لنسخة CI إلى production (يلزم تفعيل Push على معرّف الحزمة).
+build:
+  python: ""
+  pip: []
+  brew: []                              # CocoaPods وNode على مشغّل macOS جاهزان؛ Node ≥ 22 يُضمن في prepare
+  cache: {}
+  prepare: |
+    # ١) مفاتيح الاتصال العامة (تُدمج في حزمة JS وقت البناء — EXPO_PUBLIC_* مقروءة حرفياً في الشيفرة).
+    # قيم عامة بطبيعتها (عنوان المشروع، مفتاح anon المحمي بـ RLS، رابط اللوحة)؛ لا service_role هنا أبداً.
+    # TODO(المالك): السير لا يمرّر لـ prepare إلا APP_API_BASE_URL (من STORE_URLS، مفتاح api) — فيُستعمل عنواناً لـ Supabase.
+    # المفتاحان الآخران بلا قناة في السير اليوم: إمّا تكتبهما هنا (عامّان) أو يوسَّع config_env/STORE_URLS (بطلب المالك).
+    # export EXPO_PUBLIC_SUPABASE_ANON_KEY=...
+    # export EXPO_PUBLIC_ADMIN_URL=https://...
+    {
+      echo "EXPO_PUBLIC_SUPABASE_URL=${EXPO_PUBLIC_SUPABASE_URL:-${APP_API_BASE_URL:-}}"
+      echo "EXPO_PUBLIC_SUPABASE_ANON_KEY=${EXPO_PUBLIC_SUPABASE_ANON_KEY:-}"
+      echo "EXPO_PUBLIC_ADMIN_URL=${EXPO_PUBLIC_ADMIN_URL:-}"
+    } > .env.production
+    for K in EXPO_PUBLIC_SUPABASE_URL EXPO_PUBLIC_SUPABASE_ANON_KEY EXPO_PUBLIC_ADMIN_URL; do
+      grep -q "^$K=." .env.production || { echo "::error::$K فارغ — حزمة بلا اتصال بالخادم؛ اضبطه في apps/awrad.yml (انظر التعليق)"; exit 1; }
+    done
+    # ٢) Node ≥ 22 (engines في الجذر) وpnpm بنسخة packageManager. بلا corepack عمداً: لا يأتي مع Node المثبَّت احتياطاً.
+    TOOLS="$RUNNER_TEMP/tools"
+    PNPM_VERSION=$(node -p 'require("../../package.json").packageManager.split("@")[1].split("+")[0]')
+    NODE_MAJOR=$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)
+    if [ "$NODE_MAJOR" -ge 22 ]; then
+      npm install -g --prefix "$TOOLS" "pnpm@$PNPM_VERSION" >/dev/null
+    else
+      npm install -g --prefix "$TOOLS" "pnpm@$PNPM_VERSION" node@22 >/dev/null
+    fi
+    export PATH="$TOOLS/bin:$PATH"
+    echo "node $(node -v) · pnpm $(pnpm -v) (المطلوب $PNPM_VERSION)"
+    # ٣) الاعتماديات من جذر المونوريبو، كما في CI التطبيق (pnpm install --frozen-lockfile)
+    (cd ../.. && pnpm install --frozen-lockfile)
+    # ٤) توليد مشروع iOS من app.json
+    export CI=1 EXPO_NO_TELEMETRY=1
+    pnpm exec expo prebuild --platform ios --no-install
+    [ -d ios/awrad.xcodeproj ] || { echo "::error::لا ios/awrad.xcodeproj — الاسم المشتقّ تغيّر؟ (انظر التعليق أعلاه)"; ls ios; exit 1; }
+    # ٥) رقما النسخة والبناء من xcodebuild، ومنع التذكيرات من الإنتاج، والتوقيع اليدوي في هدف التطبيق
+    perl -0pi -e 's|(<key>CFBundleShortVersionString</key>\s*<string>)[^<]*|$1\$(MARKETING_VERSION)|; s|(<key>CFBundleVersion</key>\s*<string>)[^<]*|$1\$(CURRENT_PROJECT_VERSION)|' ios/awrad/Info.plist
+    perl -0pi -e 's|(<key>aps-environment</key>\s*<string>)development|$1production|' ios/awrad/awrad.entitlements
+    perl -pi -e 'if (/PRODUCT_BUNDLE_IDENTIFIER = "org\.mafatih\.awrad";/) { $_ .= "\t\t\t\tCODE_SIGN_STYLE = Manual;\n\t\t\t\tDEVELOPMENT_TEAM = $ENV{TEAM_ID};\n\t\t\t\tPROVISIONING_PROFILE_SPECIFIER = \"$ENV{PROFILE_NAME}\";\n\t\t\t\t\"CODE_SIGN_IDENTITY[sdk=iphoneos*]\" = \"Apple Distribution\";\n" }' ios/awrad.xcodeproj/project.pbxproj
+    [ "$(grep -c 'CODE_SIGN_STYLE = Manual' ios/awrad.xcodeproj/project.pbxproj)" = 2 ] || { echo "::error::لم يُحقن التوقيع اليدوي في Debug وRelease — تغيّر قالب Expo؟"; exit 1; }
+    grep -A1 -E 'CFBundleShortVersionString|CFBundleVersion' ios/awrad/Info.plist | grep -c 'MARKETING_VERSION\|CURRENT_PROJECT_VERSION'
+    # ٦) Pods، ثم تثبيت Node في ملفٍّ تقرؤه مرحلة «Bundle React Native code» (غلاف xcodebuild لا يرث PATH من هنا)
+    echo "export NODE_BINARY=$(command -v node)" > ios/.xcode.env.local
+    (cd ios && pod install)
+    [ -d ios/awrad.xcworkspace ] || { echo "::error::لا ios/awrad.xcworkspace بعد pod install"; exit 1; }
+  test: ""                              # الاختبارات في CI مستودع Awrad (lint وtypecheck وtest وe2e) قبل الدمج
+  project: ios/awrad.xcworkspace
+  scheme: awrad
+  signing: manual
+  profile: Awrad AppStore CI            # يُنشأ بـ sigh؛ يلزم تفعيل Push Notifications على معرّف الحزمة قبل إنشائه (انظر التقرير)
+  extensions: []
+
+# ── صفحة المتجر ─────────────────────────────────────────────────────────────
+# التطبيق جديد: صفحته تُرفع من مستودعه بـ upload/submit (وليس submit-build المخصَّص لتطبيقٍ صفحتُه في App Store Connect وحده).
+# TODO(المهمة 5.2): المجلدان أدناه غير موجودين بعد في Awrad — تنتجهما المهمة 5.2 من Figma بتخطيط fastlane deliver:
+#   metadata/<locale>/{name,subtitle,description,keywords,release_notes,privacy_url,support_url}.txt
+#   metadata/review_information/{first_name,last_name,email_address,demo_user,demo_password,notes}.txt (التطبيق بدعوات فقط ← حساب تجريبي للمراجع)
+#   screenshots/<locale>/*.png بمقاسات آبل (مثلاً 1320×2868 لـ iPhone 6.9″ و2064×2752 لـ iPad 13″ — supportsTablet: true)
+# بدونهما يفشل upload/submit بسبب «لقطات ناقصة»/«مجلد البيانات غائب». روابط الخصوصية والدعم تُكتب وقت التشغيل من STORE_URLS
+# إن لم تكن في الملفات، وسياسة الخصوصية يجب أن تردّ 200 (docs/privacy-policy.md في Awrad، وفيها بريد التواصل privacy@<domain> بلا نطاق بعد).
+store:
+  metadata: apps/mobile/store/metadata
+  screenshots: apps/mobile/store/screenshots
+  # «ما الجديد» يستعمله submit-build وحده (تحديثٌ لاحق)؛ النسخة الأولى 1.0.0 لا تقبل آبل لها «ما الجديد»، ويبقى هنا جاهزاً.
+  whats_new: |
+    • سجّل أورادك اليومية والأسبوعية بنقرة، وتابع نسبة إنجازك وسلسلة أيامك.
+    • دوّن ملاحظاتك واكتب مراجعتك الأسبوعية، وتابع حضورك في المجالس.
+    • تذكيرات بأوقاتك تصلك على جهازك، بواجهة عربية من اليمين إلى اليسار.
+  # social_media: ?                     # TODO(المالك): جوابك لآبل على «وسائل التواصل» في استبيان التصنيف العمري (شرطٌ لكل تقديم منذ أيلول ٢٠٢٦).
+  #                                     # إقرارٌ منك لآبل — يظهر وسماً على صفحة المتجر ويرفع الحدّ الأدنى للعمر؛ لا يُخمَّن من الشيفرة. فاكتب true أو false بقرارك.
+  #                                     # سياق لقرارك لا جوابٌ عنه: لا ميزات اجتماعية بين المستخدمين (D14: الطالب لا يرى زملاءه إطلاقاً)،
+  #                                     # وما يكتبه (ملاحظات، طلبات دعم) يراه مشرف مجموعته والشيخ فقط لا طلاب آخرون؛ لا تغذية عامة ولا مشاركة ولا رسائل بين المستخدمين.
+  names: ["أوراد — مفاتيح العلوم"]      # D18: مؤكَّد (فريد عالمياً عند آبل؛ إن رُفض يُضاف بديل هنا)
+  primary_category: EDUCATION
+  secondary_category: LIFESTYLE
+  price: free
+  exclude_territories: []
+  third_party_content: false
+  automatic_release: false              # المالك يُنزل النسخة بنفسه: release/awrad بعد موافقة آبل
+
+# ── Google Play (فروع play-*) ────────────────────────────────────────────────
+# السير يشغّل prepare داخل android.workdir ويفشل إن لم يكن موجوداً قبله، وmodule Gradle (android/) لا يوجد قبل expo prebuild؛
+# لذلك workdir هو apps/mobile (موجود)، وprepare يولّد android/ ثم يضع في apps/mobile سكربت gradlew صغيراً يوجّه الأمر إلى
+# android/gradlew -p android (السير يستدعي ./gradlew ":app:bundleRelease" من workdir، ولا يقبل مجلداً فرعياً)، ويضع Node في PATH
+# (Gradle في قالب Expo ينادي node). لذلك gradle: "" (= ./gradlew) والمسارات أدناه نسبةً إلى apps/mobile.
+# مرّة أولى فقط: التطبيق جديد عند Google — المالك ينشئه في Play Console ويرفع AAB من play-build يدوياً (انظر التقرير).
+# TODO(المالك/المنفّذ): expo-notifications على Android يحتاج Firebase (google-services.json عبر android.googleServicesFile) لتصل التذكيرات
+# البعيدة؛ بدونه يُبنى التطبيق ولا يحصل على رمز إشعارات. غير مضاف في app.json ولم أعدّله.
+android:
+  package: org.mafatih.awrad
+  workdir: apps/mobile
+  java: "17"                            # الحدّ المعتمد لـ React Native/AGP؛ يُرفع إلى 21 إن طلبه Gradle المولَّد
+  gradle: ""
+  python: ""
+  prepare: |
+    # ١) مفاتيح الاتصال العامة — الشرح نفسه في قسم iOS (هنا لا يوجد APP_API_BASE_URL: السير لا يقرأ STORE_URLS لـ Android)
+    # export EXPO_PUBLIC_SUPABASE_URL=https://...
+    # export EXPO_PUBLIC_SUPABASE_ANON_KEY=...
+    # export EXPO_PUBLIC_ADMIN_URL=https://...
+    {
+      echo "EXPO_PUBLIC_SUPABASE_URL=${EXPO_PUBLIC_SUPABASE_URL:-}"
+      echo "EXPO_PUBLIC_SUPABASE_ANON_KEY=${EXPO_PUBLIC_SUPABASE_ANON_KEY:-}"
+      echo "EXPO_PUBLIC_ADMIN_URL=${EXPO_PUBLIC_ADMIN_URL:-}"
+    } > .env.production
+    for K in EXPO_PUBLIC_SUPABASE_URL EXPO_PUBLIC_SUPABASE_ANON_KEY EXPO_PUBLIC_ADMIN_URL; do
+      grep -q "^$K=." .env.production || { echo "::error::$K فارغ — حزمة بلا اتصال بالخادم؛ اضبطه في apps/awrad.yml (انظر التعليق)"; exit 1; }
+    done
+    # ٢) Node ≥ 22 وpnpm بنسخة packageManager (كما في iOS)
+    TOOLS="$RUNNER_TEMP/tools"
+    PNPM_VERSION=$(node -p 'require("../../package.json").packageManager.split("@")[1].split("+")[0]')
+    NODE_MAJOR=$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)
+    if [ "$NODE_MAJOR" -ge 22 ]; then
+      npm install -g --prefix "$TOOLS" "pnpm@$PNPM_VERSION" >/dev/null
+    else
+      npm install -g --prefix "$TOOLS" "pnpm@$PNPM_VERSION" node@22 >/dev/null
+    fi
+    export PATH="$TOOLS/bin:$PATH"
+    echo "node $(node -v) · pnpm $(pnpm -v) (المطلوب $PNPM_VERSION)"
+    (cd ../.. && pnpm install --frozen-lockfile)
+    # ٣) توليد مشروع Android من app.json
+    export CI=1 EXPO_NO_TELEMETRY=1
+    pnpm exec expo prebuild --platform android --no-install
+    [ -f android/app/build.gradle ] || { echo "::error::لا android/app/build.gradle بعد prebuild"; exit 1; }
+    # ٤) قالب Expo لا يقرأ متغيّرات السير: versionCode من APP_VERSION_CODE، versionName من النسخة، وتوقيع release بمفتاح الرفع
+    #    (الأسماء الأربعة هي env أدناه؛ كلمة المفتاح نفسها هي كلمة المخزن كما يمرّرها السير). بدونه يوقَّع AAB بمفتاح debug فيرفضه السير.
+    perl -0pi -e '
+      s/versionCode 1\n/versionCode Integer.parseInt(System.getenv("APP_VERSION_CODE") ?: "1")\n/;
+      s/versionName "[^"]*"/versionName "$ENV{ANDROID_VERSION_NAME}"/;
+      s/(    signingConfigs \{\n)/$1        release {\n            storeFile file(System.getenv("APP_KEYSTORE") ?: "release.keystore")\n            storePassword System.getenv("APP_KEYSTORE_PASSWORD")\n            keyAlias System.getenv("APP_KEY_ALIAS") ?: "upload"\n            keyPassword System.getenv("APP_KEYSTORE_PASSWORD")\n        }\n/;
+      s/(signed-apk-android\.\n\s*)signingConfig signingConfigs\.debug/$1signingConfig signingConfigs.release/;
+    ' android/app/build.gradle
+    grep -q 'signingConfig signingConfigs.release' android/app/build.gradle && grep -q 'APP_VERSION_CODE' android/app/build.gradle && grep -q "versionName \"$ANDROID_VERSION_NAME\"" android/app/build.gradle \
+      || { echo "::error::لم تُطبَّق تعديلات build.gradle — تغيّر قالب Expo؟"; exit 1; }
+    # ٥) السير ينادي ./gradlew من apps/mobile: سكربت يحيل إلى مشروع android/ ويحفظ Node 22 في PATH لـ Gradle
+    cat > gradlew <<'EOF'
+    #!/usr/bin/env bash
+    export PATH="${RUNNER_TEMP:-/tmp}/tools/bin:$PATH"
+    here="$(cd "$(dirname "$0")" && pwd)"
+    exec "$here/android/gradlew" -p "$here/android" "$@"
+    EOF
+    chmod +x gradlew
+  test: ""                              # الاختبارات في CI مستودع Awrad قبل الدمج
+  task: ":app:bundleRelease"
+  aab: android/app/build/outputs/bundle/release/*.aab   # نسبةً إلى apps/mobile (workdir)
+  version_code_base: 1000               # versionCode = هذا + رقم تشغيل سير play (يزيد ولا يعود)
+  key_alias: upload
+  env:                                  # ما يقرؤه android/app/build.gradle بعد التعديل أعلاه
+    version_code: APP_VERSION_CODE
+    keystore: APP_KEYSTORE
+    password: APP_KEYSTORE_PASSWORD
+    alias: APP_KEY_ALIAS
+  metadata: apps/mobile/store/metadata/android   # TODO(المهمة 5.2): تخطيط fastlane supply: ar/title.txt وshort_description.txt وfull_description.txt وchangelogs/default.txt وimages/ — غير موجود بعد
+  contact:                              # عامة في صفحة المتجر — يملؤها المالك (play-details)؛ Google لا تقبل الموقع قبل البريد
+    website: ""
+    email: ""
+    phone: ""
