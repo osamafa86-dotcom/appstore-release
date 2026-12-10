@@ -129,7 +129,14 @@ jobs:
       - name: تحضير المشروع
         if: env.ANDROID_PREPARE != ''
         working-directory: src/${{ env.ANDROID_WORKDIR }}
-        run: bash -eo pipefail -c "$ANDROID_PREPARE"
+        # عنوان خادم التطبيق من مفتاح "api" للتطبيق في متغير المستودع STORE_URLS، كما في testflight.yml (طلب المالك 2026-12-10).
+        env:
+          STORE_URLS: ${{ vars.STORE_URLS || secrets.STORE_URLS }}
+        run: |
+          APP_API_BASE_URL=$(printf '%s' "${STORE_URLS:-{\}}" | python3 -c 'import json,os,sys; print(json.load(sys.stdin).get(os.environ["APP"], {}).get("api", ""))' 2>/dev/null || true)
+          export APP_API_BASE_URL
+          [ -n "$APP_API_BASE_URL" ] && echo "✓ عنوان الخادم من STORE_URLS" || echo "• لا عنوان خادم لهذا التطبيق في STORE_URLS"
+          bash -eo pipefail -c "$ANDROID_PREPARE"
 
       - name: الاختبارات
         if: env.ANDROID_TEST != ''

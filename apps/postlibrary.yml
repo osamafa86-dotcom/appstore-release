@@ -14,9 +14,13 @@ android:
   java: "21"
   gradle: ""                       # gradlew المشروع (Gradle 8.14.3، بصمته مثبّتة)
   python: ""
-  # عنوان /v1 لخادم التجربة: البناء النهائي يرفض غير https. يُملأ حين يُحدَّد نطاق التجربة.
+  # عنوان /v1 لخادم التجربة من مفتاح api في متغير STORE_URLS (البناء النهائي يرفض غير https).
+  # إن لم يكن لـ postlibrary مفتاح فيه يُؤخذ عنوان posthistory: التطبيقان يكلّمان الخادم نفسه.
   prepare: |
-    TRIAL_API_BASE_URL=""
+    TRIAL_API_BASE_URL="${APP_API_BASE_URL:-}"
+    if [ -z "$TRIAL_API_BASE_URL" ]; then
+      TRIAL_API_BASE_URL=$(printf '%s' "${STORE_URLS:-{\}}" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("posthistory", {}).get("api", ""))' 2>/dev/null || true)
+    fi
     if [ -n "$TRIAL_API_BASE_URL" ]; then echo "apiBaseUrl=$TRIAL_API_BASE_URL" >> gradle.properties; fi
   test: "./gradlew --no-daemon :core:test"
   task: ":app:bundleRelease"
