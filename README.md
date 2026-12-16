@@ -57,6 +57,7 @@ git push -f origin testflight/sakinah
 | `SOURCE_REPO_TOKEN` | اختياري: رمز قراءة لمستودعات المصدر الخاصة (fine-grained، Contents: Read) |
 | `PLAY_SERVICE_ACCOUNT_JSON` | مفتاح JSON لحساب خدمة في Google Cloud (مع تفعيل Google Play Android Developer API)، مدعوٍّ في Play Console ← Users and permissions بصلاحيات الإصدار |
 | `<APP>_UPLOAD_KEYSTORE_B64` و`<APP>_KEYSTORE_PASSWORD` | مفتاح الرفع إلى Google Play لكل تطبيق (مثل `SAKINAH_…`) — يُنشئهما `play-keygen/<app>` ولا يُكتبان يدويًا |
+| `TERCUMAN_ENGINE_HOST` و`TERCUMAN_APP_TOKEN` | لتطبيق ترجمان وحده: اسم خادم محرّكه (بلا `https://`) وكلمة سرّ تطبيقه (هي نفسها المحفوظة للخادم). يصلان إلى خطوة التحضير في `testflight/tercuman` فقط |
 | `SECRETS_PAT` | **مؤقت**: رمز fine-grained على هذا المستودع وحده (Secrets: Read and write) لـ`play-keygen`، الذي يحذفه ويُبطله بعد الاستعمال |
 
 ## إضافة تطبيق
