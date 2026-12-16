@@ -1,10 +1,10 @@
 # ترجمان — ترجمة صوتية فورية بين العربية والتركية/الإنجليزية (SwiftUI، XcodeGen) في مستودع Turcuman
-name: "ترجمان"                          # اسم التطبيق (design/strings.json: app.name)
+name: "ترجمان - ترجمة صوتية فورية"       # اسم السجلّ القائم في App Store Connect (id 6847748043، أنشأه المالك)
 bundle_id: org.emdatra.tercuman         # أكّده المالك 2026-12-15
 bundle_name: Tercuman
-sku: tercuman-ios
+sku: tercuman                           # كما في السجلّ القائم
 team_id: Y4R9ZHWK9Y
-version: "1.0"
+version: "1.0"                          # نسخة السجلّ القائمة (PREPARE_FOR_SUBMISSION)
 
 source:
   repo: osamafa86-dotcom/Turcuman
@@ -34,7 +34,7 @@ build:
 store:
   metadata: ""
   screenshots: ""
-  names: ["ترجمان"]
+  names: ["ترجمان - ترجمة صوتية فورية"]   # كما سمّاه المالك في السجلّ؛ لا يُكتب إلا عند upload
   primary_category: UTILITIES           # يُحسم مع المالك قبل أي تقديم
   secondary_category: ""
   price: free
