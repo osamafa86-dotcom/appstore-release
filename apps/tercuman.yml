@@ -1,0 +1,43 @@
+# ترجمان — ترجمة صوتية فورية بين العربية والتركية/الإنجليزية (SwiftUI، XcodeGen) في مستودع Turcuman
+name: "ترجمان"                          # اسم التطبيق (design/strings.json: app.name)
+bundle_id: org.emdatra.tercuman         # أكّده المالك 2026-12-15
+bundle_name: Tercuman
+sku: tercuman-ios
+team_id: Y4R9ZHWK9Y
+version: "1.0"
+
+source:
+  repo: osamafa86-dotcom/Turcuman
+  # فرع تطبيق الآيفون إلى أن يُدمج في main (النسخة الأولى على TestFlight تُبنى قبل اكتمال كل الشاشات — قرار 2026-12-16).
+  ref: claude/tercuman-03-ios
+  private: false                        # المستودع عام الآن؛ إن أعاده المالك خاصاً: true مع SOURCE_REPO_TOKEN يقرؤه
+  workdir: ios
+
+build:
+  python: ""
+  pip: []
+  brew: [xcodegen]
+  cache: {}
+  # عنوان المحرّك وكلمة سرّ التطبيق يصلان بيئةً من سرَّي المستودع TERCUMAN_ENGINE_HOST وTERCUMAN_APP_TOKEN (testflight.yml،
+  # طلب المالك 2026-12-16). السكربت في مستودع التطبيق يكتبهما في Secrets.xcconfig (غير ملتزَم به) ثم يولّد المشروع،
+  # ولا يطبع أي قيمة؛ يتوقف برسالة تسمّي الناقص إن غاب أحدهما.
+  prepare: |
+    bash ci/prepare-release.sh
+  test: ""                              # الاختبارات في CI مستودع Turcuman (ios.yml) قبل التحفيز
+  project: Tercuman.xcodeproj
+  scheme: Tercuman
+  signing: manual                       # مضبوط في ios/project.yml للإصدار Release بهذا الاسم
+  profile: Tercuman AppStore CI
+  extensions: []
+
+# صفحة المتجر لم تُجهَّز بعد: الهدف الآن TestFlight فقط. لا يُدفع upload/submit قبل أن يطلب المالك وتُملأ البيانات.
+store:
+  metadata: ""
+  screenshots: ""
+  names: ["ترجمان"]
+  primary_category: UTILITIES           # يُحسم مع المالك قبل أي تقديم
+  secondary_category: ""
+  price: free
+  exclude_territories: []
+  third_party_content: false
+  automatic_release: false
