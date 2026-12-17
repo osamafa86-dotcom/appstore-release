@@ -8,7 +8,7 @@ version: "1.0"                          # نسخة السجلّ القائمة (
 
 source:
   repo: osamafa86-dotcom/Turcuman
-  # فرع تطبيق الآيفون إلى أن يُدمج في main (النسخة الأولى على TestFlight تُبنى قبل اكتمال كل الشاشات — قرار 2026-12-16).
+  # تطبيق الآيفون دُمج في main يوم 2026-12-17؛ النسخ تُبنى منه.
   ref: main
   private: false                        # المستودع عام الآن؛ إن أعاده المالك خاصاً: true مع SOURCE_REPO_TOKEN يقرؤه
   workdir: ios
