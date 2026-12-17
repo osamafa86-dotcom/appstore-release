@@ -37,6 +37,31 @@ build:
   profile: Tercuman AppStore CI
   extensions: []
 
+# أندرويد (مستودع Turcuman، مجلد android؛ دُمج في main يوم 2026-12-17). الهدف الآن الاختبار الداخلي في Google Play.
+android:
+  package: org.emdatra.tercuman         # applicationId في android/app/build.gradle.kts
+  version: "1.0.0"                      # versionName المكتوب في المشروع
+  workdir: android
+  java: "21"                            # كما في فحص التطبيق الآلي (android.yml)؛ الشيفرة تُبنى لـ Java 17
+  gradle: ""                            # ./gradlew من المستودع
+  python: ""
+  # عنوان المحرّك وكلمة سرّ التطبيق يصلان بيئةً من سرَّي المستودع TERCUMAN_ENGINE_HOST وTERCUMAN_APP_TOKEN (play.yml،
+  # طلب المالك 2026-12-17). السكربت في مستودع التطبيق يكتبهما في android/local.properties (غير ملتزَم به) ولا يطبع
+  # أي قيمة؛ يتوقف برسالة تسمّي الناقص إن غاب أحدهما.
+  prepare: bash ci/prepare-release.sh
+  test: ""                              # الاختبارات في CI مستودع Turcuman (android.yml) قبل التحفيز
+  task: ":app:bundleRelease"
+  aab: app/build/outputs/bundle/release/*.aab
+  version_code_base: 1000               # versionCode = هذا + رقم تشغيل سير play (يزيد ولا يعود)
+  key_alias: upload
+  env:                                  # الأسماء التي يقرؤها android/app/build.gradle.kts
+    version_code: APP_VERSION_CODE
+    keystore: APP_KEYSTORE
+    password: APP_KEYSTORE_PASSWORD
+    alias: APP_KEY_ALIAS
+  metadata: ""                          # بيانات صفحة Play لم تُجهَّز: play-internal يشترطها، وplay-build لا
+  contact: {website: "", email: "", phone: ""}
+
 # صفحة المتجر لم تُجهَّز بعد: الهدف الآن TestFlight فقط. لا يُدفع upload/submit قبل أن يطلب المالك وتُملأ البيانات.
 store:
   metadata: ""
