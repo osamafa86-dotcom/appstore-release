@@ -16,12 +16,19 @@ source:
 build:
   python: ""
   pip: []
-  brew: [xcodegen]
+  brew: []                              # XcodeGen يُجلب مثبَّت النسخة في prepare (نسخة Homebrew على صورة المشغّل 2.49.0 والمشروع يشترط 2.49.1)
   cache: {}
   # عنوان المحرّك وكلمة سرّ التطبيق يصلان بيئةً من سرَّي المستودع TERCUMAN_ENGINE_HOST وTERCUMAN_APP_TOKEN (testflight.yml،
   # طلب المالك 2026-12-16). السكربت في مستودع التطبيق يكتبهما في Secrets.xcconfig (غير ملتزَم به) ثم يولّد المشروع،
   # ولا يطبع أي قيمة؛ يتوقف برسالة تسمّي الناقص إن غاب أحدهما.
+  # XcodeGen 2.49.1 بعينه، بالتحقق من مجموعه، كما يفعل فحص التطبيق الآلي نفسه (ios.yml في Turcuman): فالنسخة المبنية هنا
+  # هي ما اختُبر هناك. أول تشغيل (2026-12-17) توقّف لأن brew أعطى 2.49.0.
   prepare: |
+    curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" "https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip"
+    echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
+    unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+    export PATH="$RUNNER_TEMP/xcodegen/bin:$PATH"
+    xcodegen version
     bash ci/prepare-release.sh
   test: ""                              # الاختبارات في CI مستودع Turcuman (ios.yml) قبل التحفيز
   project: Tercuman.xcodeproj
